@@ -81,3 +81,131 @@ input {
     font-size: 12px;
     opacity: 0.8;
 }
+
+/* ================= STAT TOOLTIPS ================= */
+
+.stat-tooltip {
+    position: relative;
+    cursor: help;
+}
+
+.tooltip-text {
+    visibility: hidden;
+    opacity: 0;
+
+    position: absolute;
+    z-index: 100;
+
+    bottom: 110%;
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: 240px;
+
+    padding: 10px;
+
+    background: #171717;
+    color: #e8e8e8;
+
+    border: 1px solid #444;
+    border-radius: 8px;
+
+    font-size: 13px;
+    line-height: 1.4;
+
+    text-align: left;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+
+    transition:
+        opacity 0.2s ease,
+        visibility 0.2s ease;
+}
+
+.stat-tooltip:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Little arrow underneath tooltip */
+
+.tooltip-text::after {
+    content: "";
+
+    position: absolute;
+
+    top: 100%;
+    left: 50%;
+
+    margin-left: -5px;
+
+    border-width: 5px;
+    border-style: solid;
+
+    border-color: #444 transparent transparent transparent;
+}
+
+/* ================= HEALTH ================= */
+
+.health-container {
+    margin: 20px 0;
+}
+
+.health-box {
+    padding: 15px;
+
+    background: #171717;
+    border: 1px solid #333;
+    border-radius: 10px;
+
+    text-align: center;
+}
+
+.health-box h3 {
+    margin-top: 0;
+}
+
+.health-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 15px;
+
+    margin: 10px 0;
+}
+
+.health-controls span {
+    font-size: 20px;
+    font-weight: bold;
+
+    min-width: 80px;
+}
+
+.health-controls button {
+    width: 35px;
+    height: 35px;
+
+    font-size: 20px;
+}
+
+.health-bar {
+    width: 100%;
+    height: 12px;
+
+    background: #333;
+
+    border-radius: 10px;
+
+    overflow: hidden;
+}
+
+.health-fill {
+    height: 100%;
+
+    background: #c62828;
+
+    border-radius: 10px;
+
+    transition: width 0.25s ease;
+}

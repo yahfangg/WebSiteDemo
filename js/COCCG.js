@@ -65,19 +65,77 @@ function createCharacter(customStats = null) {
     let name = document.getElementById("nameInput").value || "Unknown";
     let job = document.getElementById("jobInput").value || "Unemployed Horror Witness";
 
+    let stats = customStats || rollAllStats();
+
     let char = {
         id: Date.now(),
         name,
         job,
-        stats: customStats || rollAllStats()
+        stats: stats,
+        maxHealth: calculateHealth(stats),
+        health: calculateHealth(stats)
     };
 
     characters.push(char);
+
     saveToStorage();
     renderCharacters();
     selectCharacter(char.id);
 
     animate("characterList");
+}
+
+function renderHealth(char) {
+    let health = char.health;
+    let maxHealth = char.maxHealth;
+
+    document.getElementById("health").innerHTML = `
+        <div class="health-box">
+            <h3>❤️ Health</h3>
+
+            <div class="health-controls">
+                <button onclick="changeHealth(-1)">−</button>
+
+                <span>
+                    ${health} / ${maxHealth}
+                </span>
+
+                <button onclick="changeHealth(1)">+</button>
+            </div>
+
+            <div class="health-bar">
+                <div 
+                    class="health-fill"
+                    style="width: ${(health / maxHealth) * 100}%">
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function changeHealth(amount) {
+    let char = characters.find(c => c.id === selectedId);
+
+    if (!char) return;
+
+    char.health += amount;
+
+    if (char.health < 0) {
+        char.health = 0;
+    }
+
+    if (char.health > char.maxHealth) {
+        char.health = char.maxHealth;
+    }
+
+    saveToStorage();
+    renderHealth(char);
+
+    animate("health");
+}
+
+function calculateHealth(stats) {
+    return Math.floor((stats.CON + stats.SIZ) / 10);
 }
 
 function generateCharacter() {
@@ -114,6 +172,7 @@ function selectCharacter(id) {
     renderStats(char.stats);
     updateRadarChart(char.stats);
     animate("selectedCharacter");
+    renderHealth(char);
 }
 
 function updateCharacter() {
@@ -124,10 +183,27 @@ function updateCharacter() {
     char.job = document.getElementById("jobInput").value || char.job;
 
     document.querySelectorAll(".stat input").forEach(input => {
-        char.stats[input.dataset.key] = parseInt(input.value);
+        char.stats[input.dataset.key] = parseInt(input.value) || 0;
     });
 
+    // Recalculate maximum HP
+    let oldMaxHealth = char.maxHealth || 0;
+    char.maxHealth = calculateHealth(char.stats);
+
+    // Preserve damage taken when max HP changes
+    let damageTaken = oldMaxHealth - char.health;
+
+    if (oldMaxHealth === 0) {
+        char.health = char.maxHealth;
+    } else {
+        char.health = Math.max(
+            0,
+            char.maxHealth - damageTaken
+        );
+    }
+
     saveToStorage();
+
     renderCharacters();
     selectCharacter(char.id);
 }
@@ -172,12 +248,28 @@ function changeStat(key, amount) {
 }
 
 function renderStats(stats) {
+    const descriptions = {
+        STR: "Strength — Physical power, lifting, pushing, breaking objects, and melee attacks.",
+        CON: "Constitution — Physical health, stamina, endurance, and resistance to injury or illness.",
+        DEX: "Dexterity — Speed, agility, reflexes, coordination, and how quickly you can react.",
+        APP: "Appearance — Physical attractiveness, charm, and your ability to make a good first impression.",
+        POW: "Power — Willpower, mental strength, confidence, and resistance against supernatural influence.",
+        SIZ: "Size — Your physical mass and height. It helps determine your Hit Points and Build.",
+        INT: "Intelligence — Reasoning, problem-solving, deduction, and understanding complex information.",
+        EDU: "Education — Formal knowledge, schooling, training, and learned skills."
+    };
+
     let html = "";
 
     for (let key in stats) {
         html += `
-        <div class="stat animate__animated animate__fadeIn">
-            <b>${key}</b><br>
+        <div class="stat stat-tooltip animate__animated animate__fadeIn">
+
+            <b>${key}</b>
+
+            <span class="tooltip-text">
+                ${descriptions[key] || "Unknown statistic."}
+            </span>
 
             <div style="display:flex; justify-content:center; align-items:center; gap:5px; margin-top:6px;">
                 

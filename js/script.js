@@ -110,9 +110,14 @@ function renderCard(item) {
   const ov = document.createElement('div');
   ov.className = 'overview';
 
+  const idthing = document.createElement('div');
+  idthing.className = 'idthing';
+  idthing.textContent = `ID: ${item.id}`;
+
   meta.appendChild(title);
   meta.appendChild(sub);
   meta.appendChild(ov);
+  meta.appendChild(idthing);
 
   div.appendChild(img);
   div.appendChild(meta);
@@ -182,7 +187,8 @@ async function openDetails(item) {
       movieControls.style.display = 'block';
 
       playMovieBtn.onclick = () => {
-        playerIframe.src = `https://vidsrc-embed.ru/embed/movie?tmdb=${item.id}&autoplay=1`;
+        playerIframe.src = `https://vidsrc.sbs/embed/movie/${item.id}`;
+        //https://vidsrc.sbs/embed/movie/533535
         openModal();
       };
 
